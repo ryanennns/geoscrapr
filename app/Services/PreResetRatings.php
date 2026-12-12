@@ -53,7 +53,7 @@ class PreResetRatings
     {
         // Portable (Postgres + SQLite) correlated subquery: the most recent
         // pre-cutoff change of this type, served by the
-        // (rateable_type, rateable_id) index on rating_changes.
+        // (rateable_type, rateable_id, created_at) index on rating_changes.
         $latest = <<<SQL
             SELECT rc.rating
             FROM   rating_changes AS rc
