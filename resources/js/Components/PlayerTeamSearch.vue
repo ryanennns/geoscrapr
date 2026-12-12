@@ -5,7 +5,7 @@
                 class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
             >
                 <svg
-                    class="h-5 w-5 text-gray-400"
+                    class="h-4 w-4 text-gray-400 dark:text-gray-500"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
                     fill="currentColor"
@@ -25,7 +25,7 @@
                 @focus="fetchPlayers"
                 @blur="() => (showDropdown = false)"
                 :placeholder="placeholder"
-                class="pl-10 pr-10 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                class="h-9 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 shadow-xs transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/15 focus:outline-none dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-emerald-500 dark:focus:bg-gray-900"
             />
             <transition name="fade">
                 <button
@@ -37,10 +37,12 @@
                             emit('cleared');
                         }
                     "
-                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    type="button"
+                    aria-label="Clear search"
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                 >
                     <svg
-                        class="h-5 w-5"
+                        class="h-4 w-4"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -61,10 +63,10 @@
             <ul
                 v-if="showResults"
                 :style="dropdownStyle"
-                class="fixed z-50 bg-gray-50 dark:bg-gray-800 shadow-md max-h-64 overflow-y-auto rounded-lg"
+                class="fixed z-50 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-xl shadow-gray-900/10 dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/40"
             >
                 <li
-                    class="pl-3 p-2 bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+                    class="px-4 pt-2.5 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500"
                     v-show="playerSearchResults.length > 0 && showPlayers"
                 >
                     Players
@@ -78,7 +80,7 @@
                 />
 
                 <li
-                    class="pl-3 p-2 bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+                    class="px-4 pt-2.5 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500"
                     v-show="teamSearchResults.length > 0 && showTeams"
                 >
                     Teams

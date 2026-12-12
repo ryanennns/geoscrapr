@@ -1,9 +1,9 @@
 <template>
-    <div ref="root" class="relative">
+    <div ref="root" class="relative w-full sm:w-auto">
         <button
             type="button"
             ref="triggerButton"
-            class="flex items-center justify-between gap-3 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 text-sm font-medium px-3 py-2 pr-9 rounded-full border border-gray-200 dark:border-gray-600 shadow-sm transition transition-[width] duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex h-9 w-full items-center justify-between gap-3 sm:w-(--trigger-width) bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 text-sm font-medium px-3 pr-9 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xs transition transition-[width] duration-200 ease-out hover:border-gray-300 dark:hover:border-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="props.disabled"
             :aria-expanded="isOpen"
             aria-haspopup="listbox"
@@ -48,7 +48,7 @@
         >
             <div
                 v-if="isDropdownVisible"
-                class="absolute z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-lg"
+                class="absolute z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-xl shadow-gray-900/10 dark:shadow-black/40"
             >
                 <div class="p-2">
                     <input
@@ -56,7 +56,7 @@
                         v-model="searchQuery"
                         type="text"
                         placeholder="Search country…"
-                        class="w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        class="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
                         @keydown.escape.prevent="close"
                     />
                 </div>
@@ -68,11 +68,11 @@
                     <li>
                         <button
                             type="button"
-                            class="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                             :class="{
-                                'bg-gray-100 dark:bg-gray-700':
+                                'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200':
                                     props.modelValue.length === 0,
-                                'hover:bg-emerald-100 dark:hover:bg-emerald-900/40':
+                                'hover:bg-emerald-100 dark:hover:bg-emerald-500/20':
                                     props.modelValue.length === 0,
                             }"
                             @click="selectCountry('')"
@@ -93,11 +93,11 @@
                     >
                         <button
                             type="button"
-                            class="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                            class="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                             :class="{
-                                'bg-gray-100 dark:bg-gray-700':
+                                'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200':
                                     props.modelValue.includes(country.code),
-                                'hover:bg-emerald-100 dark:hover:bg-emerald-900/40':
+                                'hover:bg-emerald-100 dark:hover:bg-emerald-500/20':
                                     props.modelValue.includes(country.code),
                             }"
                             @click="selectCountry(country.code)"
@@ -271,7 +271,8 @@ const updateButtonWidth = () => {
 
 const buttonStyle = computed(() => {
     if (buttonWidth.value == null) return undefined;
-    return { width: `${buttonWidth.value}px` };
+    // Applied via a CSS variable so the trigger can fill its cell on mobile.
+    return { "--trigger-width": `${buttonWidth.value}px` };
 });
 
 onMounted(async () => {

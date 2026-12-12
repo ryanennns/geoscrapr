@@ -1,16 +1,18 @@
 <template>
     <li
         @mousedown.prevent="handlePlayerClick(props.team)"
-        class="py-3 px-4 hover:bg-indigo-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+        class="mx-1 rounded-lg py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition-colors"
     >
-        <div class="flex justify-between items-center">
-            <span class="font-medium text-gray-800 dark:text-gray-100">
+        <div class="flex justify-between items-center gap-3">
+            <span
+                class="truncate text-sm font-medium text-gray-900 dark:text-gray-100"
+            >
                 {{ getFlagEmoji(props.team.player_a.country_code) }}
                 {{ getFlagEmoji(props.team.player_b.country_code) }}
                 {{ props.team.name }}
             </span>
             <span
-                class="flex items-center justify-center bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-300 py-1 px-2 rounded-full text-sm font-semibold w-26 h-full"
+                class="shrink-0 text-xs font-medium text-gray-500 tabular-nums dark:text-gray-400"
             >
                 Rating: {{ props.team.rating }}
             </span>

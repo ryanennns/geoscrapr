@@ -1,5 +1,7 @@
 <template>
-    <span class="text-sm font-medium px-3 py-1 rounded-full">
+    <span
+        class="inline-flex items-center rounded-md px-2 py-0.5 font-medium whitespace-nowrap ring-1 ring-inset"
+    >
         {{ props.text }}
     </span>
 </template>

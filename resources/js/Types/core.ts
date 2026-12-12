@@ -2,6 +2,8 @@ import type { CountryCode } from "@/Composables/usePlayerUtils.ts";
 
 export type GameType = "all" | "moving" | "no_move" | "nmpz";
 export type RatingType = "overall" | "moving" | "no_move" | "nmpz";
+/** Which side of GeoGuessr's 2026-06-29 rating reset to show. */
+export type RatingEra = "current" | "pre_reset";
 
 export interface Player {
     id: string;

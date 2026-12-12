@@ -1,11 +1,19 @@
 <!-- Footer Component -->
 <template>
-    <footer class="bg-gray-900 text-white py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer
+        class="border-t border-gray-200 bg-white py-10 text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100"
+    >
+        <div class="mx-auto max-w-7xl px-4 md:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
                 <div class="mb-6 md:mb-0">
-                    <h3 class="text-lg font-semibold mb-4">About GeoScrapr</h3>
-                    <p class="text-gray-300 text-sm">
+                    <h3
+                        class="mb-3 text-sm font-semibold text-gray-900 dark:text-white"
+                    >
+                        About GeoScrapr
+                    </h3>
+                    <p
+                        class="text-sm leading-relaxed text-gray-500 dark:text-gray-400"
+                    >
                         Every day at midnight Eastern Time, this application
                         scrapes the official GeoGuessr APIs for updated player
                         and team rating data. This is then aggregated into
@@ -16,25 +24,33 @@
                 </div>
 
                 <div class="mb-6 md:mb-0">
-                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <h3
+                        class="mb-3 text-sm font-semibold text-gray-900 dark:text-white"
+                    >
+                        Quick Links
+                    </h3>
                     <ul class="space-y-2">
                         <li>
                             <p
-                                class="text-gray-300 hover:cursor-default text-sm"
+                                class="text-sm text-gray-500 hover:cursor-default dark:text-gray-400"
                             >
-                                <a href="/">Home</a>
+                                <a
+                                    href="/"
+                                    class="transition hover:text-gray-900 dark:hover:text-white"
+                                    >Home</a
+                                >
                             </p>
                         </li>
                         <li>
                             <p
-                                class="text-gray-300 hover:cursor-default text-sm"
+                                class="text-sm text-gray-500 hover:cursor-default dark:text-gray-400"
                             >
                                 <s>Player Search</s>
                             </p>
                         </li>
                         <li>
                             <p
-                                class="text-gray-300 hover:cursor-default text-sm"
+                                class="text-sm text-gray-500 hover:cursor-default dark:text-gray-400"
                             >
                                 <s>Stats Archive</s>
                             </p>
@@ -43,13 +59,17 @@
                 </div>
 
                 <div class="mb-6 md:mb-0">
-                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <h3
+                        class="mb-3 text-sm font-semibold text-gray-900 dark:text-white"
+                    >
+                        Resources
+                    </h3>
                     <ul class="space-y-2">
                         <li class="mb-1">
                             <a
                                 target="_blank"
                                 href="https://geoguessr.com"
-                                class="text-gray-300 hover:text-white text-sm"
+                                class="text-sm text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                             >
                                 Official GeoGuessr Site
                             </a>
@@ -58,7 +78,7 @@
                             <a
                                 target="_blank"
                                 href="https://github.com/ryanennns/geoscrapr"
-                                class="text-gray-300 hover:text-white text-sm"
+                                class="text-sm text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                             >
                                 GitHub Repository
                             </a>
@@ -67,7 +87,7 @@
                             <a
                                 target="_blank"
                                 href="https://en.wikipedia.org/wiki/Elo_rating_system"
-                                class="text-gray-300 hover:text-white text-sm"
+                                class="text-sm text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                             >
                                 Rating System, Explained
                             </a>
@@ -76,7 +96,7 @@
                             <a
                                 target="_blank"
                                 href="https://www.plonkit.net/beginners-guide"
-                                class="text-gray-300 hover:text-white text-sm"
+                                class="text-sm text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                             >
                                 Learn GeoGuessr
                             </a>
@@ -85,16 +105,20 @@
                 </div>
 
                 <div>
-                    <div class="flex space-x-4">
-                        <h3 class="text-lg font-semibold mb-4">Connect</h3>
+                    <div class="flex items-start gap-3">
+                        <h3
+                            class="mb-3 text-sm font-semibold text-gray-900 dark:text-white"
+                        >
+                            Connect
+                        </h3>
                         <a
                             target="_blank"
                             href="https://github.com/ryanennns"
-                            class="text-gray-300 hover:text-white"
+                            class="text-gray-400 transition hover:text-gray-900 dark:text-gray-500 dark:hover:text-white"
                         >
                             <span class="sr-only">GitHub</span>
                             <svg
-                                class="h-6 w-6"
+                                class="h-5 w-5"
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                             >
@@ -106,13 +130,15 @@
                             </svg>
                         </a>
                     </div>
-                    <p class="text-sm text-gray-300">
+                    <p
+                        class="text-sm leading-relaxed text-gray-500 dark:text-gray-400"
+                    >
                         Questions? Feedback? Found a bug?
                         <br />
                         <a
                             target="_blank"
                             href="mailto:ryanennns@gmail.com"
-                            class="text-indigo-300 hover:text-indigo-200"
+                            class="font-medium text-emerald-700 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300"
                         >
                             Email me!
                         </a>
@@ -120,20 +146,24 @@
                 </div>
             </div>
 
-            <div class="mt-8 pt-8 border-t border-gray-700">
+            <div
+                class="mt-10 border-t border-gray-200 pt-6 dark:border-gray-800"
+            >
                 <div
                     class="flex flex-col md:flex-row justify-between items-center"
                 >
-                    <p class="text-sm text-gray-400">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
                         This website is not affiliated with GeoGuessr in any
                         capacity.
                     </p>
                     <div class="mt-4 md:mt-0">
-                        <ul class="flex space-x-6">
+                        <ul
+                            class="flex flex-wrap justify-center gap-x-6 gap-y-1"
+                        >
                             <li>
                                 <a
                                     target="_blank"
-                                    class="text-xs text-gray-400 hover:cursor-default"
+                                    class="text-xs text-gray-400 hover:cursor-default dark:text-gray-500"
                                 >
                                     I don't have any of these lol -->
                                 </a>
@@ -142,7 +172,7 @@
                                 <a
                                     target="_blank"
                                     href="#"
-                                    class="text-xs text-gray-400 hover:text-gray-300"
+                                    class="text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                                 >
                                     <s>Privacy Policy</s>
                                 </a>
@@ -151,7 +181,7 @@
                                 <a
                                     target="_blank"
                                     href="#"
-                                    class="text-xs text-gray-400 hover:text-gray-300"
+                                    class="text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                                 >
                                     <s>Terms of Service</s>
                                 </a>
@@ -160,7 +190,7 @@
                                 <a
                                     target="_blank"
                                     href="#"
-                                    class="text-xs text-gray-400 hover:text-gray-300"
+                                    class="text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                                 >
                                     <s>Data Policy</s>
                                 </a>
@@ -168,12 +198,18 @@
                         </ul>
                     </div>
                 </div>
-                <div class="mt-4 text-center text-xs text-gray-500">
+                <div
+                    class="mt-4 text-center text-xs text-gray-400 tabular-nums md:text-left dark:text-gray-500"
+                >
                     Last data update: {{ date }} | API Status:
-                    <span v-show="successful" class="text-green-400"
+                    <span
+                        v-show="successful"
+                        class="font-medium text-emerald-600 dark:text-emerald-400"
                         >Operational</span
                     >
-                    <span v-show="!successful" class="text-red-500"
+                    <span
+                        v-show="!successful"
+                        class="font-medium text-red-600 dark:text-red-400"
                         >Busted</span
                     >
                 </div>

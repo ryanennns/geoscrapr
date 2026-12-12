@@ -2,11 +2,11 @@
     <transition name="fade">
         <div
             v-if="props.showModal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/75"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 backdrop-blur-sm"
             @click.self="onClose"
         >
             <div
-                class="flex flex-col bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg shadow-lg px-6 pt-6 pb-5 w-full max-w-2xl transition-all duration-300"
+                class="flex flex-col bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl px-6 pt-6 pb-5 w-full max-w-2xl transition-all duration-300"
                 :class="wrapperClasses"
             >
                 <div class="flex justify-between items-start">

@@ -1,5 +1,5 @@
 <template>
-    <div class="w-72">
+    <div class="w-full sm:w-44">
         <div class="relative">
             <Datepicker
                 v-model="internalDate"

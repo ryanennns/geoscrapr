@@ -1,70 +1,67 @@
 <template>
-    <table
-        class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 table-fixed animate-pulse"
-    >
-        <thead class="bg-gray-50 dark:bg-gray-700">
+    <table class="min-w-full table-fixed animate-pulse">
+        <thead
+            class="border-y border-gray-200 bg-gray-50/80 dark:border-gray-800 dark:bg-gray-900/60"
+        >
             <tr>
                 <th
                     scope="col"
-                    class="px-2 sm:px-4 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                    style="width: 40px"
+                    class="w-1/12 py-2.5 pr-2 pl-4 text-left text-[11px] font-semibold tracking-wider text-gray-500 uppercase md:pl-6 dark:text-gray-400"
                 >
                     #
                 </th>
                 <th
                     scope="col"
-                    class="w-5/12 px-2 sm:px-4 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="w-5/12 px-2 py-2.5 text-left text-[11px] font-semibold tracking-wider text-gray-500 uppercase sm:px-4 dark:text-gray-400"
                 >
                     {{ isSolo ? "Player" : "Team" }}
                 </th>
                 <th
                     scope="col"
-                    class="w-3/12 px-2 sm:px-4 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="w-3/12 px-2 py-2.5 text-left text-[11px] font-semibold tracking-wider text-gray-500 uppercase sm:px-4 dark:text-gray-400"
                 >
                     <span class="hidden sm:inline">Country</span>
                     <span class="sm:hidden">Flag</span>
                 </th>
                 <th
                     scope="col"
-                    class="w-3/12 px-2 sm:px-4 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="w-3/12 py-2.5 pr-4 pl-2 text-right text-[11px] font-semibold tracking-wider text-gray-500 uppercase md:pr-6 dark:text-gray-400"
                 >
                     {{ ratingHeader }}
                 </th>
             </tr>
         </thead>
-        <tbody
-            class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
-        >
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
             <tr v-for="(w, i) in widths" :key="i">
-                <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+                <td class="py-3 pr-2 pl-4 whitespace-nowrap md:pl-6">
                     <div
-                        class="h-[18px] bg-gray-200 dark:bg-gray-600 rounded w-5"
+                        class="h-4 w-5 rounded bg-gray-200 dark:bg-gray-800"
                     ></div>
                 </td>
-                <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+                <td class="px-2 py-3 whitespace-nowrap sm:px-4">
                     <div
                         :style="{ width: w }"
-                        class="h-[18px] bg-gray-200 dark:bg-gray-600 rounded max-w-full"
+                        class="h-4 max-w-full rounded bg-gray-200 dark:bg-gray-800"
                     />
                 </td>
-                <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+                <td class="px-2 py-3 whitespace-nowrap sm:px-4">
                     <div v-if="props.isSolo">
                         <div
-                            class="h-[18px] w-[24px] sm:h-[24px] sm:w-[32px] bg-gray-200 dark:bg-gray-600 rounded"
+                            class="h-[18px] w-[24px] rounded-[3px] bg-gray-200 sm:h-[24px] sm:w-[32px] dark:bg-gray-800"
                         />
                     </div>
-                    <div v-else class="flex">
+                    <div v-else class="flex gap-1">
                         <div
-                            class="h-[18px] w-[24px] sm:h-[24px] sm:w-[32px] bg-gray-200 dark:bg-gray-600 rounded mr-1"
+                            class="h-[18px] w-[24px] rounded-[3px] bg-gray-200 sm:h-[24px] sm:w-[32px] dark:bg-gray-800"
                         />
                         <div
-                            class="h-[18px] w-[24px] sm:h-[24px] sm:w-[32px] bg-gray-200 dark:bg-gray-600 rounded ml-1"
+                            class="h-[18px] w-[24px] rounded-[3px] bg-gray-200 sm:h-[24px] sm:w-[32px] dark:bg-gray-800"
                         />
                     </div>
                 </td>
-                <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+                <td class="py-3 pr-4 pl-2 whitespace-nowrap md:pr-6">
                     <div
-                        class="h-[15px] bg-gray-300 dark:bg-gray-500 rounded w-9"
+                        class="ml-auto h-4 w-10 rounded bg-gray-200 dark:bg-gray-800"
                     ></div>
                 </td>
             </tr>

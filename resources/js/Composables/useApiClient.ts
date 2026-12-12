@@ -2,6 +2,7 @@ import type {
     GameType,
     Player,
     Rateable,
+    RatingEra,
     RatingType,
     RateableType,
     RatingChange,
@@ -22,6 +23,8 @@ export type GetLastUpdatedApiResponse = ApiResponse<{ date: string }>;
 export type GetSnapshotByDateApiResponse = ApiResponse<{
     solo: Snapshot;
     team: Snapshot;
+    solo_percentile?: Snapshot | null;
+    team_percentile?: Snapshot | null;
 }>;
 
 export type GetAvailableCountriesApiResponse = ApiResponse<CountryCode[]>;
@@ -130,6 +133,7 @@ export function useApiClient() {
         order?: string;
         gameType?: GameType;
         page?: number;
+        era?: RatingEra;
     }
     const getRateables = async ({
         playersOrTeams,
@@ -138,6 +142,7 @@ export function useApiClient() {
         order,
         gameType,
         page,
+        era,
     }: GetRateablesInput): Promise<GetRateablesApiResponse> => {
         const params = new URLSearchParams();
 
@@ -161,6 +166,10 @@ export function useApiClient() {
 
         if (page && page > 1) {
             params.append("page", page.toString());
+        }
+
+        if (era && era !== "current") {
+            params.append("era", era);
         }
 
         const response = await fetch(

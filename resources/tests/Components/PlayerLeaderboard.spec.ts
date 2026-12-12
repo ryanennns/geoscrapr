@@ -87,10 +87,11 @@ describe("PlayerLeaderboard.vue", () => {
             order: "desc",
             page: 1,
             gameType: "all",
+            era: "current",
         });
 
         expect(
-            (wrapper.vm as any).dataCache.all.all.desc.team.all["1"],
+            (wrapper.vm as any).dataCache.current.all.all.desc.team.all["1"],
         ).toEqual({
             rows: mockRateables,
             count: mockRateables.length,
@@ -124,14 +125,15 @@ describe("PlayerLeaderboard.vue", () => {
             order: "asc",
             page: 1,
             gameType: "all",
+            era: "current",
         });
 
-        expect((wrapper.vm as any).dataCache.all.all.asc.solo.all["1"]).toEqual(
-            {
-                rows: mockRateables,
-                count: mockRateables.length,
-            },
-        );
+        expect(
+            (wrapper.vm as any).dataCache.current.all.all.asc.solo.all["1"],
+        ).toEqual({
+            rows: mockRateables,
+            count: mockRateables.length,
+        });
         expect(wrapper.text()).not.toContain("some-player");
     });
 
@@ -159,10 +161,11 @@ describe("PlayerLeaderboard.vue", () => {
             order: "desc",
             page: 1,
             gameType: "all",
+            era: "current",
         });
 
         expect(
-            (wrapper.vm as any).dataCache.all.active.desc.solo.all["1"],
+            (wrapper.vm as any).dataCache.current.all.active.desc.solo.all["1"],
         ).toEqual({
             rows: mockRateables,
             count: mockRateables.length,
@@ -188,6 +191,7 @@ describe("PlayerLeaderboard.vue", () => {
             order: "desc",
             page: 1,
             gameType: "moving",
+            era: "current",
         });
     });
 
@@ -207,7 +211,7 @@ describe("PlayerLeaderboard.vue", () => {
         await flushPromises();
 
         expect(
-            (wrapper.vm as any).dataCache.all.all.desc.team.all["1"],
+            (wrapper.vm as any).dataCache.current.all.all.desc.team.all["1"],
         ).toEqual({
             rows: mockRateables,
             count: mockRateables.length,
@@ -241,6 +245,33 @@ describe("PlayerLeaderboard.vue", () => {
                 .findComponent({ name: "LeaderboardLoadingSkeleton" })
                 .isVisible(),
         ).toBe(true);
+    });
+    it("fetches the pre-reset leaderboard on mount instead of showing current rows", async () => {
+        vi.clearAllMocks();
+        const preResetPlayer = createPlayer({ name: "pre-reset-legend" });
+        // useApiClient() re-applies a default resolved value on mount, so use
+        // a one-off value (which takes precedence) for the on-mount fetch.
+        mockGetRateables.mockResolvedValueOnce({
+            data: [preResetPlayer],
+            count: 1,
+        });
+
+        const preResetWrapper = mount(PlayerLeaderboard, {
+            props: {
+                playersOrTeams: [createPlayer({ name: "current-player" })],
+                leaderboardCount: 1,
+                era: "pre_reset",
+                periodLabel: "Before Jun 29",
+            },
+        });
+        await flushPromises();
+
+        expect(mockGetRateables).toHaveBeenCalledWith(
+            expect.objectContaining({ era: "pre_reset", page: 1 }),
+        );
+        expect(preResetWrapper.text()).toContain("pre-reset-legend");
+        expect(preResetWrapper.text()).not.toContain("current-player");
+        expect(preResetWrapper.text()).toContain("Before Jun 29");
     });
 });
 

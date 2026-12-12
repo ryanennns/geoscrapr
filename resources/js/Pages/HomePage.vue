@@ -1,103 +1,189 @@
 <template>
-    <DarkModeToggle />
-    <div class="p-4 md:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
-        <div class="mb-6 md:mb-8 text-center">
-            <h1
-                class="text-xl md:text-3xl font-bold text-indigo-800 dark:text-indigo-300"
-            >
-                <div
-                    class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent text-5xl font-bold italic"
-                >
-                    GeoScrapr
-                </div>
-            </h1>
-        </div>
-
-        <div
-            class="flex flex-col md:flex-row justify-center items-center gap-3 md:gap-4 mb-6 md:mb-10 max-w-3xl mx-auto"
+    <div class="flex min-h-screen flex-col">
+        <header
+            class="sticky top-0 z-40 border-b border-gray-200/80 bg-white/80 backdrop-blur-md dark:border-gray-800/80 dark:bg-gray-950/80"
         >
-            <div>
-                <Toggle
-                    :options="graphTypes"
-                    color="orange"
-                    class="ml-auto"
-                    v-model="selectedGraphType"
-                />
+            <div
+                class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 md:flex-nowrap md:px-8"
+            >
+                <a href="/" class="flex shrink-0 items-center gap-2.5">
+                    <span
+                        class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 dark:bg-emerald-500 dark:text-emerald-950"
+                        aria-hidden="true"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="h-[18px] w-[18px]"
+                        >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M3 12h18" />
+                            <path
+                                d="M12 3a14.5 14.5 0 0 1 0 18a14.5 14.5 0 0 1 0-18"
+                            />
+                        </svg>
+                    </span>
+                    <h1
+                        class="text-[17px] font-semibold tracking-tight text-gray-900 dark:text-white"
+                    >
+                        GeoScrapr
+                    </h1>
+                </a>
+
+                <div
+                    class="order-last flex w-full justify-center md:order-none md:flex-1"
+                >
+                    <PlayerTeamSearch @row-clicked="onPlayerTeamClick" />
+                </div>
+
+                <div class="ml-auto flex items-center md:ml-0">
+                    <DarkModeToggle />
+                </div>
             </div>
+        </header>
 
-            <PlayerTeamSearch @row-clicked="onPlayerTeamClick" />
+        <main
+            class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 md:space-y-8 md:px-8 md:py-10"
+        >
+            <section>
+                <div
+                    class="mb-5 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between"
+                >
+                    <h2
+                        class="text-2xl font-semibold tracking-tight text-gray-900 md:text-3xl dark:text-white"
+                    >
+                        Rating distribution
+                    </h2>
 
-            <DateSelector
-                v-model="selectedDate"
-                :availableDates="availableDates"
-                @update:model-value="updateCharts"
+                    <div
+                        class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end"
+                    >
+                        <div class="col-span-2 flex flex-col gap-1.5">
+                            <span :class="controlLabelClass">Period</span>
+                            <Toggle
+                                stretch
+                                data-testid="era-toggle"
+                                :options="eraOptions"
+                                color="indigo"
+                                :model-value="era"
+                                @update:model-value="setEra"
+                            />
+                        </div>
+                        <div
+                            class="col-span-2 flex min-w-0 flex-col gap-1.5 min-[360px]:col-span-1"
+                        >
+                            <span :class="controlLabelClass">View</span>
+                            <Toggle
+                                stretch
+                                :options="graphTypes"
+                                color="orange"
+                                v-model="selectedGraphType"
+                            />
+                        </div>
+                        <div
+                            class="col-span-2 flex min-w-0 flex-col gap-1.5 min-[360px]:col-span-1"
+                        >
+                            <span :class="controlLabelClass">Date</span>
+                            <DateSelector
+                                v-model="selectedDate"
+                                :availableDates="availableDates"
+                                @update:model-value="updateCharts"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2">
+                    <article :class="cardClass">
+                        <div
+                            class="mb-4 flex items-center justify-between gap-3"
+                        >
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="h-2.5 w-2.5 rounded-full bg-emerald-500"
+                                    aria-hidden="true"
+                                />
+                                <h3 :class="cardTitleClass">
+                                    Solo Rating Distribution
+                                </h3>
+                                <Badge
+                                    :text="periodLabel"
+                                    :class="sinceBadgeClass"
+                                />
+                            </div>
+                            <Badge
+                                :text="`n = ${soloViewSnapshot?.n.toLocaleString() || 0}`"
+                                :class="countBadgeClass"
+                            />
+                        </div>
+                        <div class="relative h-72 w-full md:h-[26rem]">
+                            <canvas
+                                ref="soloChartCanvas"
+                                class="h-full w-full"
+                            ></canvas>
+                            <p
+                                v-if="!soloViewSnapshot"
+                                :class="emptyChartClass"
+                                data-testid="solo-chart-empty"
+                            >
+                                {{ emptyChartMessage }}
+                            </p>
+                        </div>
+                    </article>
+
+                    <article :class="cardClass">
+                        <div
+                            class="mb-4 flex items-center justify-between gap-3"
+                        >
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    class="h-2.5 w-2.5 rounded-full bg-sky-500"
+                                    aria-hidden="true"
+                                />
+                                <h3 :class="cardTitleClass">
+                                    Team Rating Distribution
+                                </h3>
+                                <Badge
+                                    :text="periodLabel"
+                                    :class="sinceBadgeClass"
+                                />
+                            </div>
+                            <Badge
+                                :text="`n = ${teamViewSnapshot?.n.toLocaleString() || 0}`"
+                                :class="countBadgeClass"
+                            />
+                        </div>
+                        <div class="relative h-72 w-full md:h-[26rem]">
+                            <canvas
+                                ref="teamChartCanvas"
+                                class="h-full w-full"
+                            ></canvas>
+                            <p
+                                v-if="!teamViewSnapshot"
+                                :class="emptyChartClass"
+                                data-testid="team-chart-empty"
+                            >
+                                {{ emptyChartMessage }}
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <PlayerLeaderboard
+                :playersOrTeams="props.leaderboard"
+                :leaderboard-count="props.leaderboard_count"
+                :era="era"
+                :period-label="periodLabel"
+                @player-click="onPlayerTeamClick"
             />
-        </div>
+        </main>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
-            <div
-                class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl shadow-md"
-            >
-                <div class="flex justify-between items-start mb-3 md:mb-4 gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2
-                            class="text-lg md:text-2xl font-bold text-gray-800 dark:text-gray-100"
-                        >
-                            Solo Rating Distribution
-                        </h2>
-                        <Badge
-                            text="Since Jun 29"
-                            class="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs"
-                        />
-                    </div>
-                    <Badge
-                        :text="`n = ${currentSoloRangeSnapshot?.n.toLocaleString() || 0}`"
-                        class="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs md:text-sm"
-                    />
-                </div>
-                <div class="w-full h-64 md:h-[62vh]">
-                    <canvas
-                        ref="soloChartCanvas"
-                        class="w-full h-full"
-                    ></canvas>
-                </div>
-            </div>
-
-            <div
-                class="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl shadow-md"
-            >
-                <div class="flex justify-between items-start mb-3 md:mb-4 gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2
-                            class="text-lg md:text-2xl font-bold text-gray-800 dark:text-gray-100"
-                        >
-                            Team Rating Distribution
-                        </h2>
-                        <Badge
-                            text="Since Jun 29"
-                            class="bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs"
-                        />
-                    </div>
-                    <Badge
-                        :text="`n = ${currentTeamRangeSnapshot?.n.toLocaleString() || 0}`"
-                        class="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs md:text-sm"
-                    />
-                </div>
-                <div class="w-full h-64 md:h-[62vh]">
-                    <canvas
-                        ref="teamChartCanvas"
-                        class="w-full h-full"
-                    ></canvas>
-                </div>
-            </div>
-        </div>
-
-        <PlayerLeaderboard
-            :playersOrTeams="props.leaderboard"
-            :leaderboard-count="props.leaderboard_count"
-            @player-click="onPlayerTeamClick"
-            class="mt-6"
-        />
         <transition name="fade">
             <RatingHistoryModal
                 :show-modal="showModal"
@@ -107,8 +193,9 @@
                 @close="closeModal"
             />
         </transition>
+
+        <Footer />
     </div>
-    <Footer />
 </template>
 
 <script setup lang="ts">
@@ -126,6 +213,7 @@ import {
     type LeaderboardRow,
     type Player,
     type RatingChange,
+    type RatingEra,
     type Snapshot,
 } from "@/Types/core.ts";
 import { useRatingChart } from "@/Composables/useRatingChart";
@@ -137,7 +225,24 @@ import { usePlayerUtils } from "@/Composables/usePlayerUtils";
 import { useDarkMode } from "@/Composables/useDarkMode";
 
 Chart.defaults.animation = false;
+Chart.defaults.font.family =
+    getComputedStyle(document.documentElement)
+        .getPropertyValue("--font-sans")
+        .trim() || "Instrument Sans, ui-sans-serif, system-ui, sans-serif";
 Chart.register(...registerables);
+
+const cardClass =
+    "rounded-2xl border border-gray-200 bg-white p-4 shadow-xs md:p-6 dark:border-gray-800 dark:bg-gray-900";
+const cardTitleClass =
+    "text-base font-semibold tracking-tight text-gray-900 md:text-lg dark:text-white";
+const sinceBadgeClass =
+    "bg-amber-50 text-[11px] text-amber-700 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20";
+const countBadgeClass =
+    "shrink-0 bg-gray-50 text-xs text-gray-600 tabular-nums ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-700";
+const controlLabelClass =
+    "text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500";
+const emptyChartClass =
+    "absolute inset-0 grid place-items-center rounded-xl border border-dashed border-gray-200 px-6 text-center text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400";
 
 interface Props {
     solo_snapshots: Snapshot[];
@@ -148,12 +253,60 @@ interface Props {
     percentile_dates: string[];
     leaderboard: Player[];
     leaderboard_count: number;
+    /** Y-m-d date GeoGuessr reset competitive ratings (RATING_CORRECTION_CUTOFF). */
+    rating_reset_date?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    rating_reset_date: "2026-06-29",
+});
 
 const { getRateableHistory, getSnapshotForDate, getRateable } = useApiClient();
-const { getId, setId, clearId } = useUrlParams();
+const {
+    getId,
+    setId,
+    clearId,
+    get: getUrlParam,
+    set: setUrlParam,
+    clear: clearUrlParam,
+} = useUrlParams();
+
+/*
+ * Before/after GeoGuessr's rating reset. Snapshots are point-in-time, so the
+ * era just decides which snapshot dates are offered; the leaderboard switches
+ * between live ratings and the frozen pre_reset_* ratings server-side.
+ */
+const ERA_URL_PARAM = "era";
+const era = ref<RatingEra>(
+    getUrlParam(ERA_URL_PARAM) === "pre_reset" ? "pre_reset" : "current",
+);
+const setEra = (value: RatingEra) => {
+    era.value = value;
+    if (value === "current") {
+        clearUrlParam(ERA_URL_PARAM);
+    } else {
+        setUrlParam(ERA_URL_PARAM, value);
+    }
+};
+const resetDate = computed(() => parseYmdAsLocalDate(props.rating_reset_date));
+const resetDateShort = computed(() =>
+    new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(
+        resetDate.value,
+    ),
+);
+const eraOptions = computed(() => [
+    { label: "Since reset", value: "current" },
+    { label: "Before reset", value: "pre_reset" },
+]);
+const periodLabel = computed(() =>
+    era.value === "current"
+        ? `Since ${resetDateShort.value}`
+        : `Before ${resetDateShort.value}`,
+);
+const isInSelectedEra = (ymd: string) =>
+    era.value === "current"
+        ? ymd >= props.rating_reset_date
+        : ymd < props.rating_reset_date;
 const { rateableToLeaderboardRows } = usePlayerUtils();
 
 const graphTypes = [
@@ -161,9 +314,6 @@ const graphTypes = [
     { label: "Percentile", value: "percentile" },
 ];
 const selectedGraphType = ref<string>("elo_range");
-watch([selectedGraphType], () => {
-    initializeCharts();
-});
 
 const selectedLeaderboardRow = ref<LeaderboardRow>(EMPTY_LEADERBOARD_ROW);
 const showModal = ref<boolean>(false);
@@ -257,11 +407,13 @@ const teamChartInstance = ref<Chart | null>(null);
 
 const soloSnapshots = ref(props.solo_snapshots);
 const teamSnapshots = ref(props.team_snapshots);
+const soloPercentileSnapshots = ref(props.solo_percentile_snapshots);
+const teamPercentileSnapshots = ref(props.team_percentile_snapshots);
 
-const parseYmdAsLocalDate = (ymd: string): Date => {
+function parseYmdAsLocalDate(ymd: string): Date {
     const [year, month, day] = ymd.split("-").map(Number);
     return new Date(year, month - 1, day);
-};
+}
 
 const formatLocalDateAsYmd = (date: Date): string => {
     const year = date.getFullYear();
@@ -271,144 +423,171 @@ const formatLocalDateAsYmd = (date: Date): string => {
     return `${year}-${month}-${day}`;
 };
 
+/** Snapshot dates for the current view + era, newest first. */
 const availableDates = computed<Date[]>(() => {
-    if (selectedGraphType.value === "elo_range") {
-        return [
-            ...new Set([...props.range_dates.map(parseYmdAsLocalDate)]),
-        ].sort((a, b) => b.getTime() - a.getTime());
-    }
+    const source =
+        selectedGraphType.value === "elo_range"
+            ? props.range_dates
+            : props.percentile_dates;
 
-    return [
-        ...new Set([...props.percentile_dates.map(parseYmdAsLocalDate)]),
-    ].sort((a, b) => b.getTime() - a.getTime());
+    return [...new Set(source.filter(isInSelectedEra))]
+        .sort()
+        .reverse()
+        .map(parseYmdAsLocalDate);
 });
 
 const selectedDate = ref<Date>(availableDates.value[0] ?? new Date());
-const currentSoloRangeSnapshot = computed<Snapshot | undefined>(() =>
-    soloSnapshots.value.find(
-        (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
+const selectedYmd = computed(() => formatLocalDateAsYmd(selectedDate.value));
+
+const findForSelectedDate = (snapshots: Snapshot[]) =>
+    snapshots.find((s) => s?.date === selectedYmd.value);
+
+const currentSoloRangeSnapshot = computed(() =>
+    findForSelectedDate(soloSnapshots.value),
+);
+const currentTeamRangeSnapshot = computed(() =>
+    findForSelectedDate(teamSnapshots.value),
+);
+const currentSoloPercentileSnapshot = computed(() =>
+    findForSelectedDate(soloPercentileSnapshots.value),
+);
+const currentTeamPercentileSnapshot = computed(() =>
+    findForSelectedDate(teamPercentileSnapshots.value),
+);
+
+const isSelectedDateAvailable = computed(() =>
+    availableDates.value.some(
+        (date) => formatLocalDateAsYmd(date) === selectedYmd.value,
     ),
 );
-const currentTeamRangeSnapshot = computed<Snapshot | undefined>(() =>
-    teamSnapshots.value.find(
-        (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
-    ),
-);
-const currentSoloPercentileSnapshot = computed<Snapshot | undefined>(() =>
-    props.solo_percentile_snapshots.find(
-        (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
-    ),
-);
-const currentTeamPercentileSnapshot = computed<Snapshot | undefined>(() =>
-    props.team_percentile_snapshots.find(
-        (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
-    ),
-);
+
+/** What each chart is actually showing (undefined => empty state). */
+const soloViewSnapshot = computed<Snapshot | undefined>(() => {
+    if (!isSelectedDateAvailable.value) return undefined;
+    return selectedGraphType.value === "elo_range"
+        ? currentSoloRangeSnapshot.value
+        : currentSoloPercentileSnapshot.value;
+});
+const teamViewSnapshot = computed<Snapshot | undefined>(() => {
+    if (!isSelectedDateAvailable.value) return undefined;
+    return selectedGraphType.value === "elo_range"
+        ? currentTeamRangeSnapshot.value
+        : currentTeamPercentileSnapshot.value;
+});
+
+const emptyChartMessage = computed(() => {
+    const view =
+        selectedGraphType.value === "elo_range" ? "rating" : "percentile";
+    if (availableDates.value.length === 0) {
+        return era.value === "current"
+            ? `No ${view} snapshots have been recorded since the ${resetDateShort.value} reset yet.`
+            : `No ${view} snapshots were recorded before the ${resetDateShort.value} reset.`;
+    }
+    return `Loading ${view} snapshot…`;
+});
+
+// Older snapshots (e.g. pre-reset) aren't embedded in the page; fetch on demand.
 watch(selectedDate, async () => {
-    if (
-        soloSnapshots.value.find(
-            (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
-        ) &&
-        teamSnapshots.value.find(
-            (s) => s.date === formatLocalDateAsYmd(selectedDate.value),
-        )
-    ) {
+    const ymd = selectedYmd.value;
+    const needsRange =
+        !findForSelectedDate(soloSnapshots.value) ||
+        !findForSelectedDate(teamSnapshots.value);
+    const needsPercentile =
+        props.percentile_dates.includes(ymd) &&
+        (!findForSelectedDate(soloPercentileSnapshots.value) ||
+            !findForSelectedDate(teamPercentileSnapshots.value));
+
+    if (!needsRange && !needsPercentile) {
         return;
     }
 
-    const snapshots = await getSnapshotForDate(
-        formatLocalDateAsYmd(selectedDate.value),
-    );
+    const snapshots = await getSnapshotForDate(ymd);
 
-    if (snapshots.error !== undefined) {
+    if (snapshots.error !== undefined || !snapshots.data) {
         return;
     }
 
-    soloSnapshots.value.push(snapshots?.data?.solo as Snapshot);
-    teamSnapshots.value.push(snapshots?.data?.team as Snapshot);
+    const add = (list: Snapshot[], snapshot?: Snapshot | null) => {
+        if (snapshot && !list.some((s) => s?.date === snapshot.date)) {
+            list.push(snapshot);
+        }
+    };
+    add(soloSnapshots.value, snapshots.data.solo);
+    add(teamSnapshots.value, snapshots.data.team);
+    add(soloPercentileSnapshots.value, snapshots.data.solo_percentile);
+    add(teamPercentileSnapshots.value, snapshots.data.team_percentile);
 });
 
 const { renderRangeChart, renderPercentileChart } = useRatingChart();
 const { isDark } = useDarkMode();
 watch(isDark, () => initializeCharts());
 
-const updateCharts = () => {
-    if (selectedGraphType.value === "elo_range") {
-        if (
-            !props.range_dates.includes(
-                formatLocalDateAsYmd(selectedDate.value),
-            )
-        ) {
-            selectedDate.value = new Date(
-                props.range_dates[props.range_dates.length - 1],
-            );
-        }
-        renderRangeChart(
-            soloChartCanvas,
-            currentSoloRangeSnapshot.value,
-            false,
-            soloChartInstance,
-            isDark.value,
-        );
+const destroyChart = (instance: typeof soloChartInstance) => {
+    instance.value?.destroy();
+    instance.value = null;
+};
 
-        renderRangeChart(
-            teamChartCanvas,
-            currentTeamRangeSnapshot.value,
-            true,
-            teamChartInstance,
-            isDark.value,
-        );
+const updateCharts = () => {
+    // Keep the selected date inside the current view/era. Changing it
+    // re-triggers this function through the selectedDate watcher below.
+    if (!isSelectedDateAvailable.value && availableDates.value.length > 0) {
+        selectedDate.value = availableDates.value[0];
+        return;
     }
 
-    if (selectedGraphType.value === "percentile") {
-        if (
-            !props.percentile_dates.includes(
-                formatLocalDateAsYmd(selectedDate.value),
-            )
-        ) {
-            selectedDate.value = new Date(
-                props.percentile_dates[props.percentile_dates.length - 1],
-            );
-        }
+    const render =
+        selectedGraphType.value === "elo_range"
+            ? renderRangeChart
+            : renderPercentileChart;
 
-        renderPercentileChart(
+    if (soloViewSnapshot.value) {
+        render(
             soloChartCanvas,
-            currentSoloPercentileSnapshot.value,
+            soloViewSnapshot.value,
             false,
             soloChartInstance,
             isDark.value,
         );
+    } else {
+        destroyChart(soloChartInstance);
+    }
 
-        renderPercentileChart(
+    if (teamViewSnapshot.value) {
+        render(
             teamChartCanvas,
-            currentTeamPercentileSnapshot.value,
+            teamViewSnapshot.value,
             true,
             teamChartInstance,
             isDark.value,
         );
+    } else {
+        destroyChart(teamChartInstance);
     }
 };
 
 const initializeCharts = () => {
-    if (soloChartInstance.value) {
-        soloChartInstance.value.destroy();
-        soloChartInstance.value = null;
-    }
-
-    if (teamChartInstance.value) {
-        teamChartInstance.value.destroy();
-        teamChartInstance.value = null;
-    }
+    destroyChart(soloChartInstance);
+    destroyChart(teamChartInstance);
 
     updateCharts();
 };
 
 onMounted(() => {
     initializeCharts();
+    // Re-draw once the web font has loaded so canvas text uses it too.
+    document.fonts?.ready.then(() => initializeCharts());
 });
 
+watch(era, () => {
+    // Jump to the newest snapshot of the newly selected era.
+    if (availableDates.value.length > 0) {
+        selectedDate.value = availableDates.value[0];
+    }
+});
+
+// One watcher so a view/era/date switch re-renders each chart exactly once.
 watch(
-    [currentSoloRangeSnapshot, currentTeamRangeSnapshot, selectedDate],
+    [soloViewSnapshot, teamViewSnapshot, selectedDate, selectedGraphType, era],
     updateCharts,
 );
 </script>

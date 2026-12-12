@@ -43,4 +43,18 @@ class Team extends Model
             $query->where('created_at', '>=', Carbon::parse(RatingChange::RATING_CORRECTION_CUTOFF));
         });
     }
+
+    /**
+     * Has a rating change in the week leading up to the reset, i.e. was
+     * "active" as of the end of the pre-reset era.
+     */
+    public function scopeActiveBeforeRatingCorrection(Builder $query): void
+    {
+        $cutoff = Carbon::parse(RatingChange::RATING_CORRECTION_CUTOFF);
+
+        $query->whereHas('ratingChanges', function (Builder $query) use ($cutoff) {
+            $query->where('created_at', '>=', $cutoff->copy()->subWeek())
+                ->where('created_at', '<', $cutoff);
+        });
+    }
 }

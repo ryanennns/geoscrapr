@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EloSnapshot;
 use App\Models\Player;
+use App\Models\RatingChange;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -130,6 +131,7 @@ class HomePageController extends Controller
             'percentile_dates'  => $percentileDates,
             'leaderboard'       => $playerData->toArray(),
             'leaderboard_count' => $totalCount,
+            'rating_reset_date' => Carbon::parse(RatingChange::RATING_CORRECTION_CUTOFF)->format('Y-m-d'),
         ]);
     }
 }

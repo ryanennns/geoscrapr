@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Enums\CountryCode;
+use App\Http\Enums\RatingEra;
 use App\Http\Enums\SortOrder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,7 @@ class GetPlayersRequest extends FormRequest
                 'nullable',
                 Rule::in(['moving', 'no_move', 'nmpz']),
             ],
+            'era' => ['nullable', Rule::enum(RatingEra::class)],
         ];
     }
 }

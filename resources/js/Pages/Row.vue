@@ -2,8 +2,8 @@
     <tr
         :class="
             leaderboardRow.is_placeholder
-                ? 'opacity-50'
-                : 'hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors cursor-pointer'
+                ? 'opacity-40'
+                : 'group cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60'
         "
         @click="
             leaderboardRow.is_placeholder
@@ -12,16 +12,16 @@
         "
         :data-testid="`row-${number}`"
     >
-        <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitescpace-nowrap">
+        <td class="py-3 pr-2 pl-4 whitespace-nowrap md:pl-6">
             <div
-                class="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100"
+                class="text-xs font-medium text-gray-400 tabular-nums sm:text-sm dark:text-gray-500"
             >
                 {{ number }}
             </div>
         </td>
-        <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+        <td class="px-2 py-3 whitespace-nowrap sm:px-4">
             <div
-                class="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-full"
+                class="max-w-full truncate text-xs font-medium text-gray-900 transition-colors group-hover:text-emerald-700 sm:text-sm dark:text-gray-100 dark:group-hover:text-emerald-300"
             >
                 {{
                     leaderboardRow.name.length > 17 && isMobile
@@ -30,8 +30,8 @@
                 }}
             </div>
         </td>
-        <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
-            <div class="flex items-center">
+        <td class="px-2 py-3 whitespace-nowrap sm:px-4">
+            <div class="flex items-center gap-1">
                 <div
                     v-for="countryCode in leaderboardRow.country_codes"
                     class="flex"
@@ -39,7 +39,7 @@
                     <Flag
                         :country-code="countryCode"
                         dimensions="120x90"
-                        class="mr-1"
+                        class="rounded-[3px] object-cover shadow-xs ring-1 ring-black/10 dark:ring-white/10"
                         width="24"
                         height="18"
                         :class="{ 'sm:w-8 sm:h-6': true }"
@@ -47,9 +47,9 @@
                 </div>
             </div>
         </td>
-        <td class="px-2 sm:px-4 md:px-6 py-2 md:py-4 whitespace-nowrap">
+        <td class="py-3 pr-4 pl-2 text-right whitespace-nowrap md:pr-6">
             <div
-                class="text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-400"
+                class="text-xs font-semibold text-gray-900 tabular-nums sm:text-sm dark:text-gray-100"
             >
                 {{ leaderboardRowToRating(leaderboardRow) }}
             </div>

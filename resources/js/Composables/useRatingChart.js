@@ -47,21 +47,16 @@ export function useRatingChart() {
 
         const backgroundColors = numericLabels.map((r) => {
             const norm = (r - min) / (max - min || 1);
-            return isTeamChart
-                ? `rgba(${110 - norm * 70}, ${231 - norm * 50}, ${183 + norm * 30}, 0.75)`
-                : `rgba(${147 + norm * 100}, ${197 - norm * 160}, ${253 - norm * 25}, 0.75)`;
+            return rampColor(isTeamChart, norm, dark);
         });
-        const borderColors = backgroundColors.map((c) =>
-            c.replace("0.75", "1.0"),
-        );
+        const borderColors = backgroundColors;
 
         if (instanceRef.value) {
             instanceRef.value.destroy();
         }
 
-        const tickColor = dark ? "#94a3b8" : "#64748b";
-        const gridColor = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
-        const labelColor = dark ? "#e2e8f0" : "#292929";
+        const { tickColor, gridColor } = themeColors(dark);
+        const { labelColor } = themeColors(dark);
 
         instanceRef.value = new Chart(canvasRef.value, {
             type: "bar",
@@ -72,8 +67,10 @@ export function useRatingChart() {
                         data,
                         backgroundColor: backgroundColors,
                         borderColor: borderColors,
-                        borderWidth: 1,
-                        borderRadius: 4,
+                        borderWidth: 0,
+                        borderRadius: 6,
+                        borderSkipped: "bottom",
+                        maxBarThickness: 64,
                     },
                 ],
             },
@@ -83,10 +80,7 @@ export function useRatingChart() {
                 plugins: {
                     tooltip: {
                         enabled: true,
-                        backgroundColor: "rgba(0,0,0,0.8)",
-                        padding: 12,
-                        titleFont: { size: 14, weight: "bold" },
-                        bodyFont: { size: 13 },
+                        ...tooltipStyle(dark),
                         callbacks: {
                             title: (items) => `Rating Range: ${items[0].label}`,
                             label: (ctx) =>
@@ -98,15 +92,21 @@ export function useRatingChart() {
                 scales: {
                     y: {
                         beginAtZero: true,
+                        border: { display: false },
                         grid: { color: gridColor },
-                        ticks: { font: { size: 12 }, color: tickColor },
+                        ticks: {
+                            font: { size: 11 },
+                            color: tickColor,
+                            padding: 8,
+                        },
                     },
                     x: {
                         grid: { display: false },
+                        border: { color: gridColor },
                         ticks: {
                             font: { size: 11 },
                             maxRotation: 45,
-                            minRotation: 45,
+                            minRotation: 0,
                             color: tickColor,
                         },
                     },
@@ -131,12 +131,12 @@ export function useRatingChart() {
                         ctx.save();
                         chart.data.datasets[0].data.forEach((value, i) => {
                             ctx.fillStyle = labelColor;
-                            ctx.font = "bold 12px sans-serif";
+                            ctx.font = `600 11px ${Chart.defaults.font.family}`;
                             ctx.textAlign = "center";
                             ctx.fillText(
                                 formatNumber(Number(value)),
                                 x.getPixelForValue(i),
-                                y.getPixelForValue(value) - 8,
+                                y.getPixelForValue(value) - 6,
                             );
                         });
                         ctx.restore();
@@ -169,20 +169,15 @@ export function useRatingChart() {
 
         const backgroundColors = numericLabels.map((percentile) => {
             const norm = (percentile - min) / (max - min || 1);
-            return isTeamChart
-                ? `rgba(${110 - norm * 70}, ${231 - norm * 50}, ${183 + norm * 30}, 0.75)`
-                : `rgba(${147 + norm * 100}, ${197 - norm * 160}, ${253 - norm * 25}, 0.75)`;
+            return rampColor(isTeamChart, norm, dark);
         });
-        const borderColors = backgroundColors.map((c) =>
-            c.replace("0.75", "1.0"),
-        );
+        const borderColors = backgroundColors;
 
         if (instanceRef.value) {
             instanceRef.value.destroy();
         }
 
-        const tickColor = dark ? "#94a3b8" : "#64748b";
-        const gridColor = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
+        const { tickColor, gridColor } = themeColors(dark);
 
         instanceRef.value = new Chart(canvasRef.value, {
             type: "bar",
@@ -193,8 +188,10 @@ export function useRatingChart() {
                         data,
                         backgroundColor: backgroundColors,
                         borderColor: borderColors,
-                        borderWidth: 1,
-                        borderRadius: 4,
+                        borderWidth: 0,
+                        borderRadius: 6,
+                        borderSkipped: "bottom",
+                        maxBarThickness: 64,
                     },
                 ],
             },
@@ -204,10 +201,7 @@ export function useRatingChart() {
                 plugins: {
                     tooltip: {
                         enabled: true,
-                        backgroundColor: "rgba(0,0,0,0.8)",
-                        padding: 12,
-                        titleFont: { size: 14, weight: "bold" },
-                        bodyFont: { size: 13 },
+                        ...tooltipStyle(dark),
                         callbacks: {
                             title: (items) => {
                                 const percentile = items[0].label;
@@ -224,15 +218,21 @@ export function useRatingChart() {
                 scales: {
                     y: {
                         beginAtZero: true,
+                        border: { display: false },
                         grid: { color: gridColor },
-                        ticks: { font: { size: 12 }, color: tickColor },
+                        ticks: {
+                            font: { size: 11 },
+                            color: tickColor,
+                            padding: 8,
+                        },
                     },
                     x: {
                         grid: { display: false },
+                        border: { color: gridColor },
                         ticks: {
                             font: { size: 11 },
                             maxRotation: 45,
-                            minRotation: 45,
+                            minRotation: 0,
                             color: tickColor,
                             callback: function (value, index) {
                                 const label = this.getLabelForValue(value);
@@ -281,3 +281,43 @@ const formatNumber = (num) => {
         ? (num / 1000).toFixed(1).replace(/\.0$/, "") + "k"
         : num.toLocaleString();
 };
+
+// Single-hue ramps (light -> deep) so bar intensity tracks rating without a
+// rainbow. Solo uses emerald, team uses sky, matching the legend dots in the UI.
+const RAMPS = {
+    solo: ["#a7f3d0", "#047857"], // emerald-200 -> emerald-700
+    soloDark: ["#065f46", "#6ee7b7"], // emerald-800 -> emerald-300
+    team: ["#bae6fd", "#0369a1"], // sky-200 -> sky-700
+    teamDark: ["#075985", "#7dd3fc"], // sky-800 -> sky-300
+};
+
+const hexToRgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+const rampColor = (isTeamChart, t, dark) => {
+    const key = `${isTeamChart ? "team" : "solo"}${dark ? "Dark" : ""}`;
+    const [from, to] = RAMPS[key].map(hexToRgb);
+    const mix = from.map((c, i) => Math.round(c + (to[i] - c) * t));
+    return `rgb(${mix[0]}, ${mix[1]}, ${mix[2]})`;
+};
+
+const themeColors = (dark) => ({
+    tickColor: dark ? "#9ca3af" : "#6b7280",
+    gridColor: dark ? "rgba(255,255,255,0.06)" : "rgba(17,24,39,0.06)",
+    labelColor: dark ? "#e5e7eb" : "#374151",
+});
+
+const tooltipStyle = (dark) => ({
+    backgroundColor: dark ? "#030712" : "#ffffff",
+    titleColor: dark ? "#f9fafb" : "#111827",
+    bodyColor: dark ? "#d1d5db" : "#4b5563",
+    borderColor: dark ? "#374151" : "#e5e7eb",
+    borderWidth: 1,
+    padding: 10,
+    cornerRadius: 8,
+    displayColors: false,
+    titleFont: { size: 13, weight: "600" },
+    bodyFont: { size: 12 },
+});
