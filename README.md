@@ -1,5 +1,24 @@
 # GeoScrapr
 
+Hey, user. Sorry to say, but as of Saturday, December 12th, 12:30PM EDT, GeoScrapr has been sunset.
+
+### Why?
+
+1. I don't have the time to play GeoGuessr anymore unfortunately; I kept it up for those that used it, but eventually my subscription will run out and scraping will break.
+1. It costs me a bit of money to host, and frankly I haven't looked at it in months.
+2. The tracking broke somewhere along the way, leaving snapshots out of date since June and elo out of date since late November. I have no idea why and I didn't bother to find out.
+3. I'm not sure that anyone even _uses_ this thing anymore..?
+
+So, with that in mind, on to bigger and brighter things.
+
+If anyone wants to take over hosting and maintaining the repo, by all means, fork and deploy it and I'd be happy to answer any questions along the way. All the data I collected is publicized as a Postgres dump attached to the release tag linked below.
+
+If you'd like to get in contact with me, you can find my email floating around out there somewhere.
+
+_everything from here below was AI generated._
+
+## Agent Summary
+
 > **This project has been sunsetted.** The site at geoscrapr.enns.dev is no longer running, and no new data is being collected. The code and a final database snapshot are archived here.
 
 GeoScrapr tracked GeoGuessr ranked ratings. Every night it scraped the ranked leaderboards (overall, moving, no-move and NMPZ duels, plus team duels), recorded each player's and team's rating changes, and built daily rating-distribution and percentile snapshots for the site.
