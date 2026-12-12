@@ -11,21 +11,8 @@ return new class extends Migration
 
     private const NEW_INDEX = 'rating_changes_rateable_created_at_index';
 
-    /**
-     * CREATE/DROP INDEX CONCURRENTLY cannot run inside a transaction.
-     */
     public $withinTransaction = false;
 
-    /**
-     * Almost every leaderboard query filters on "has a rating change since X"
-     * (playedSinceRatingCorrection, ?active=1). With created_at in the index
-     * those EXISTS checks are answered from the index instead of visiting every
-     * rating_changes row of the player. The old (rateable_type, rateable_id)
-     * index is a prefix of the new one, so it is dropped.
-     *
-     * On Postgres this is built CONCURRENTLY so the scraper's inserts are not
-     * blocked while the (large) table is indexed.
-     */
     public function up(): void
     {
         if (DB::getDriverName() === 'pgsql') {
