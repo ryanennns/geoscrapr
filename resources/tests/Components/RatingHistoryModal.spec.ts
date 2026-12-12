@@ -64,14 +64,14 @@ vi.mock("@/modalChartUtils.ts", () => ({
 
 const leaderboardRow = {
     id: "player_1",
-    geoGuessrId: "gg_1",
+    geoguessr_id: "gg_1",
     name: "Test Player",
     rating: 1000,
     moving_rating: 990,
     no_move_rating: 980,
     nmpz_rating: 970,
-    countryCodes: [CountryCode.ca],
-    isPlaceholder: false,
+    country_codes: [CountryCode.ca],
+    is_placeholder: false,
     type: "player" as const,
 };
 

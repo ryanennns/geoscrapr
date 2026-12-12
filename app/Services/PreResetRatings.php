@@ -51,20 +51,23 @@ class PreResetRatings
 
     private static function fill(string $table, string $column, string $rateableType, string $type): int
     {
-        // DISTINCT ON keeps the first row per rateable, i.e. the most recent
-        // pre-cutoff change, in a single pass over rating_changes.
-        return DB::update(<<<SQL
-            UPDATE {$table} AS t
-            SET    {$column} = latest.rating
-            FROM (
-                SELECT DISTINCT ON (rateable_id) rateable_id, rating
-                FROM   rating_changes
-                WHERE  rateable_type = ?
-                  AND  type = ?
-                  AND  created_at < ?
-                ORDER  BY rateable_id, created_at DESC
-            ) AS latest
-            WHERE  latest.rateable_id = t.id
-        SQL, [$rateableType, $type, RatingChange::RATING_CORRECTION_CUTOFF]);
+        // Portable (Postgres + SQLite) correlated subquery: the most recent
+        // pre-cutoff change of this type, served by the
+        // (rateable_type, rateable_id) index on rating_changes.
+        $latest = <<<SQL
+            SELECT rc.rating
+            FROM   rating_changes AS rc
+            WHERE  rc.rateable_id = {$table}.id
+              AND  rc.rateable_type = ?
+              AND  rc.type = ?
+              AND  rc.created_at < ?
+            ORDER  BY rc.created_at DESC
+            LIMIT  1
+        SQL;
+        $bindings = [$rateableType, $type, RatingChange::RATING_CORRECTION_CUTOFF];
+
+        DB::update("UPDATE {$table} SET {$column} = ({$latest})", $bindings);
+
+        return DB::table($table)->whereNotNull($column)->count();
     }
 }
