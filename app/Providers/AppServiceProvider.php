@@ -26,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
 
         Team::observe(TeamObserver::class);
         Player::observe(PlayerObserver::class);
+
+        // Players are mostly written via bulk upserts (no model events) and
+        // teams/players are saved one-by-one during scrapes, so syncing on
+        // save would both miss updates and make thousands of Algolia calls.
+        // The index is kept up to date by the hourly `search:sync` command.
+        Player::disableSearchSyncing();
         WorldCupMatch::observe(WorldCupMatchObserver::class);
     }
 }

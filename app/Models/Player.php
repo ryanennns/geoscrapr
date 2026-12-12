@@ -9,11 +9,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Laravel\Scout\Searchable;
 
 class Player extends Model
 {
     use HasFactory;
     use HasUuids;
+    use Searchable;
 
     public const BLACKLIST = [
         '5759d0d2c3eb4f349c4974fa',
@@ -34,6 +36,24 @@ class Player extends Model
     public function getTeamAttribute(): ?Team
     {
         return $this->teamAsA()->first() ?? $this->teamAsB()->first();
+    }
+
+    /**
+     * Algolia only stores the player's name and database UUID (the UUID is
+     * also the objectID). Everything else is loaded from the database.
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id'   => $this->id,
+            'name' => $this->name,
+        ];
+    }
+
+    /** Search only ever returns rated players, so only those are indexed. */
+    public function shouldBeSearchable(): bool
+    {
+        return $this->rating !== null && ! in_array($this->user_id, self::BLACKLIST, true);
     }
 
     public function ratingChanges(): MorphMany

@@ -9,9 +9,11 @@
         "php": "^8.5",
         "ext-dom": "*",
         "ext-libxml": "*",
+        "algolia/algoliasearch-client-php": "^4.0",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/framework": "^12.0",
         "laravel/nightwatch": "^1.27",
+        "laravel/scout": "^11.11",
         "laravel/tinker": "^2.10.1",
         "pusher/pusher-php-server": "^7.2"
     },
