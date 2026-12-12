@@ -217,6 +217,9 @@ class PreResetRatingsTest extends TestCase
 
     public function test_homepage_exposes_the_reset_date(): void
     {
+        // CI doesn't build frontend assets, so there's no Vite manifest.
+        $this->withoutVite();
+
         $this->get('/')
             ->assertInertia(fn ($page) => $page->where('rating_reset_date', '2026-06-29'));
     }
