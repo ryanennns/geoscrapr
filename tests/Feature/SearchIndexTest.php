@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use Algolia\AlgoliaSearch\Api\SearchClient;
 use App\Models\Player;
 use App\Models\Team;
 use App\Search\SearchIndex;
+use App\Search\WaitingAlgoliaEngine;
 use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Engines\Algolia4Engine;
 use Laravel\Scout\Engines\NullEngine;
+use Mockery;
 use Tests\Support\RecordingSearchEngine;
 use Tests\TestCase;
 
@@ -113,8 +116,30 @@ class SearchIndexTest extends TestCase
             'scout.algolia.secret' => 'secret',
         ]);
 
+        $this->assertInstanceOf(WaitingAlgoliaEngine::class, app(EngineManager::class)->engine());
         $this->assertInstanceOf(Algolia4Engine::class, app(EngineManager::class)->engine());
         $this->assertSame('production_players', (new Player)->searchableAs());
+    }
+
+    public function test_clearing_waits_for_algolia_to_finish_before_returning(): void
+    {
+        $client = Mockery::mock(SearchClient::class);
+        $client->shouldReceive('clearObjects')->once()->ordered()
+            ->with('testing_players')->andReturn(['taskID' => 42, 'updatedAt' => 'now']);
+        $client->shouldReceive('waitForTask')->once()->ordered()->with('testing_players', 42);
+
+        (new WaitingAlgoliaEngine($client))->flush(new Player);
+    }
+
+    public function test_deleting_waits_for_algolia_to_finish_before_returning(): void
+    {
+        $players = Player::factory()->count(2)->create();
+
+        $client = Mockery::mock(SearchClient::class);
+        $client->shouldReceive('deleteObjects')->once()
+            ->with('testing_players', $players->pluck('id')->all(), true);
+
+        (new WaitingAlgoliaEngine($client))->delete($players);
     }
 
     public function test_tests_never_talk_to_algolia(): void
