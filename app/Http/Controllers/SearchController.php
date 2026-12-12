@@ -62,12 +62,28 @@ class SearchController extends Controller
         }
 
         // Hits come back in Algolia's relevance order, which Scout preserves.
-        return Player::search($query)
+        $players = Player::search($query)
             ->take(self::ALGOLIA_CANDIDATES)
             ->query(fn ($builder) => $builder->whereNotNull('rating'))
             ->get()
             ->take(self::LIMIT)
             ->values();
+
+        if ($players->count() >= self::LIMIT) {
+            return $players;
+        }
+
+        // Only the top-rated players fit in the Algolia plan, so top up with
+        // database matches to still find everyone else.
+        $fallback = Player::query()
+            ->whereLike('name', "%$query%")
+            ->whereNotNull('rating')
+            ->whereNotIn('id', $players->modelKeys())
+            ->orderByDesc('rating')
+            ->limit(self::LIMIT - $players->count())
+            ->get();
+
+        return $players->concat($fallback)->values();
     }
 
     private function searchPlayersWithSql(string $query): Collection

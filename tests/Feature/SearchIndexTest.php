@@ -142,7 +142,7 @@ class SearchIndexTest extends TestCase
         $this->assertDatabaseCount('search_index_syncs', 0);
     }
 
-    public function test_first_sync_pushes_settings_and_imports_every_rated_player(): void
+    public function test_first_sync_clears_the_index_pushes_settings_and_imports_rated_players(): void
     {
         $engine = $this->fakeAlgolia();
 
@@ -152,12 +152,12 @@ class SearchIndexTest extends TestCase
 
         $this->assertSame([], $engine->updates, 'saving models must not sync to Algolia');
 
-        $this->artisan('search:sync')->assertSuccessful();
+        $this->artisan('search:sync')->expectsOutputToContain('full')->assertSuccessful();
 
-        $sentIds = collect($engine->sentRecords())->pluck('objectID')->sort()->values()->all();
-        $this->assertSame($rated->pluck('id')->sort()->values()->all(), $sentIds);
-        $this->assertNotContains($unrated->id, $sentIds);
-        $this->assertNotContains($blacklisted->id, $sentIds);
+        $this->assertSame('flush', $engine->ops[0], 'a full sync starts from an empty index');
+        $this->assertEqualsCanonicalizing($rated->pluck('id')->all(), array_keys($engine->index));
+        $this->assertArrayNotHasKey($unrated->id, $engine->index);
+        $this->assertArrayNotHasKey($blacklisted->id, $engine->index);
 
         foreach ($engine->sentRecords() as $record) {
             $this->assertSame(['objectID', 'id', 'name'], array_keys($record));
@@ -167,6 +167,7 @@ class SearchIndexTest extends TestCase
             'testing_players' => config('scout.algolia.index-settings.' . Player::class),
         ], $engine->settings);
         $this->assertSame(['name', 'unordered(id)'], $engine->settings['testing_players']['searchableAttributes']);
+        $this->assertSame(3, Player::query()->whereNotNull('search_indexed_at')->count());
     }
 
     public function test_later_syncs_only_send_players_that_changed(): void
@@ -189,30 +190,94 @@ class SearchIndexTest extends TestCase
         );
         $newcomer = Player::factory()->create(['name' => 'Newcomer']);
 
-        $engine->updates = [];
-        $engine->settings = [];
+        $engine->resetLog();
         $this->artisan('search:sync')
             ->expectsOutputToContain('incremental')
             ->assertSuccessful();
 
         $sent = collect($engine->sentRecords())->keyBy('objectID');
         $this->assertEqualsCanonicalizing([$renamed->id, $newcomer->id], $sent->keys()->all());
-        $this->assertSame('New name', $sent[$renamed->id]['name']);
+        $this->assertSame('New name', $engine->index[$renamed->id]['name']);
         $this->assertArrayNotHasKey($unchanged->id, $sent->all());
         $this->assertSame([], $engine->settings, 'settings are only pushed on a full import');
+        $this->assertSame(0, $engine->flushes);
 
-        $engine->updates = [];
+        // Nothing changed since: the next run sends nothing (bookkeeping
+        // must not make rows look "changed").
+        Carbon::setTestNow('2026-12-12 12:00:00');
+        $engine->resetLog();
+        $this->artisan('search:sync')->assertSuccessful();
+        $this->assertSame([], $engine->updates);
+
+        $engine->resetLog();
         $this->artisan('search:sync', ['--fresh' => true])->assertSuccessful();
-        $this->assertCount(3, $engine->sentRecords());
+        $this->assertSame(1, $engine->flushes);
+        $this->assertCount(3, $engine->index);
+    }
+
+    public function test_only_the_top_rated_players_fit_and_membership_follows_ratings(): void
+    {
+        $engine = $this->fakeAlgolia();
+        config(['scout.algolia.max_records' => 2]);
+
+        Carbon::setTestNow('2026-12-12 09:00:00');
+        $low = Player::factory()->create(['rating' => 1000]);
+        $mid = Player::factory()->create(['rating' => 1500]);
+        $top = Player::factory()->create(['rating' => 2000]);
+        $other = Player::factory()->create(['rating' => 1200]);
+
+        Carbon::setTestNow('2026-12-12 10:00:00');
+        $this->artisan('search:sync')->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing([$top->id, $mid->id], array_keys($engine->index));
+        $this->assertLessThanOrEqual(2, $engine->peak);
+
+        // $low climbs past $mid: $mid must leave the index *before* $low joins.
+        Carbon::setTestNow('2026-12-12 11:00:00');
+        Player::query()->upsert(
+            [['user_id' => $low->user_id, 'name' => $low->name, 'country_code' => 'ca', 'rating' => 2500, 'updated_at' => now()]],
+            ['user_id'],
+            ['rating', 'updated_at'],
+        );
+
+        $engine->resetLog();
+        $this->artisan('search:sync')
+            ->expectsOutputToContain('incremental')
+            ->assertSuccessful();
+
+        $this->assertSame(['delete', 'update'], $engine->ops);
+        $this->assertSame([[$mid->id]], $engine->deletes);
+        $this->assertEqualsCanonicalizing([$top->id, $low->id], array_keys($engine->index));
+        $this->assertLessThanOrEqual(2, $engine->peak, 'never exceeds the record quota');
+        $this->assertNull($mid->refresh()->search_indexed_at);
+        $this->assertNull($other->refresh()->search_indexed_at);
+    }
+
+    public function test_a_full_sync_recovers_from_an_interrupted_import(): void
+    {
+        $engine = $this->fakeAlgolia();
+        config(['scout.algolia.max_records' => 2]);
+
+        $players = Player::factory()->count(3)->create();
+        // Leftovers from an import that hit the quota before recording state.
+        $engine->index = $players->mapWithKeys(fn ($p) => [$p->id => ['objectID' => $p->id]])->all()
+            + ['stale-1' => ['objectID' => 'stale-1'], 'stale-2' => ['objectID' => 'stale-2']];
+
+        $this->artisan('search:sync')->expectsOutputToContain('full')->assertSuccessful();
+
+        $this->assertCount(2, $engine->index);
+        $this->assertArrayNotHasKey('stale-1', $engine->index);
     }
 
     public function test_search_uses_the_index_for_names_and_the_database_for_ids(): void
     {
-        $this->fakeAlgolia();
+        $engine = $this->fakeAlgolia();
 
         $blinky = Player::factory()->create(['name' => 'Blinky', 'rating' => 1600]);
         Player::factory()->create(['name' => 'Blink Unrated', 'rating' => null]);
         Player::factory()->create(['name' => 'Someone else', 'rating' => 1700]);
+        $this->artisan('search:sync')->assertSuccessful();
+        $this->assertArrayHasKey($blinky->id, $engine->index);
 
         $this->getJson('search?q=blink')
             ->assertOk()
@@ -230,6 +295,24 @@ class SearchIndexTest extends TestCase
         $this->getJson("search?q={$blinky->id}")
             ->assertOk()
             ->assertJsonPath('data.players.0.id', $blinky->id);
+    }
+
+    public function test_players_outside_the_index_are_still_found_via_the_database(): void
+    {
+        $engine = $this->fakeAlgolia();
+        config(['scout.algolia.max_records' => 1]);
+
+        $indexed = Player::factory()->create(['name' => 'Blinky', 'rating' => 1600]);
+        $notIndexed = Player::factory()->create(['name' => 'blinkster', 'rating' => 900]);
+        $this->artisan('search:sync')->assertSuccessful();
+
+        $this->assertSame([$indexed->id], array_keys($engine->index));
+
+        $this->getJson('search?q=BLINK')
+            ->assertOk()
+            ->assertJsonCount(2, 'data.players')
+            ->assertJsonPath('data.players.0.id', $indexed->id)
+            ->assertJsonPath('data.players.1.id', $notIndexed->id);
     }
 
     public function test_team_search_still_works_alongside_algolia(): void

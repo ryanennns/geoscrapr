@@ -7,9 +7,9 @@ use Illuminate\Console\Command;
 
 class SyncSearchIndex extends Command
 {
-    protected $signature = 'search:sync {--fresh : Push index settings and re-import everything}';
+    protected $signature = 'search:sync {--fresh : Clear the index, push settings and re-import everything}';
 
-    protected $description = 'Syncs players to the search index (Algolia). Full import on first run, incremental afterwards; no-op until Algolia is configured.';
+    protected $description = 'Syncs the top-rated players to the search index (Algolia). Full import on first run, incremental afterwards; no-op until Algolia is configured.';
 
     public function handle(): int
     {
@@ -19,11 +19,11 @@ class SyncSearchIndex extends Command
             return self::SUCCESS;
         }
 
-        $results = SearchIndex::sync((bool) $this->option('fresh'));
+        $result = SearchIndex::sync((bool) $this->option('fresh'));
 
         $this->table(
-            ['Index', 'Mode', 'Records sent'],
-            collect($results)->map(fn ($r) => [$r['index'], $r['mode'], $r['count']])->values()->all(),
+            ['Index', 'Mode', 'Sent', 'Removed', 'Records in index', 'Cap'],
+            [[$result['index'], $result['mode'], $result['indexed'], $result['removed'], $result['total'], SearchIndex::maxRecords()]],
         );
 
         return self::SUCCESS;

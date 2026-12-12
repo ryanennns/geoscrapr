@@ -122,6 +122,12 @@ return [
     'algolia' => [
         'id'     => env('ALGOLIA_APP_ID', ''),
         'secret' => env('ALGOLIA_SECRET', ''),
+
+        // The plan's record quota. `search:sync` keeps only the top N players
+        // by rating in the index; everyone else is found via the SQL fallback.
+        // The quota is per Algolia application, so lower this if other
+        // indexes share it.
+        'max_records' => (int) env('ALGOLIA_MAX_RECORDS', 50000),
         // Pushed automatically by `php artisan search:sync` on the first full
         // import (or manually via `php artisan scout:sync-index-settings`).
         'index-settings' => [
